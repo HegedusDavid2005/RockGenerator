@@ -1,17 +1,45 @@
+
 package hu.rockgenerator;
 
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
-public class Main {
-    public static void main(String[] args) {
-        //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
-        // to see how IntelliJ IDEA suggests fixing it.
-        System.out.printf("Hello and welcome!");
+import hu.rockgenerator.exporter.GlbExporter;
+import hu.rockgenerator.model.Rock;
+import hu.rockgenerator.model.RockSettings;
+import hu.rockgenerator.model.RockStyle;
 
-        for (int i = 1; i <= 5; i++) {
-            //TIP Press <shortcut actionId="Debug"/> to start debugging your code. We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint
-            // for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
-            System.out.println("i = " + i);
+import java.io.IOException;
+import java.nio.file.Path;
+
+public class Main {
+
+    public static void main(String[] args) {
+
+        // Generation settings
+        RockSettings settings = new RockSettings(
+                1.0,          // Size
+                0.3,          // Roughness
+                4,            // Detail
+                12345L,       // Random seed
+                1,            // Count
+                RockStyle.ROUNDED
+        );
+
+        // Generate rock
+        RockGenerator generator = new RockGenerator();
+        Rock rock = generator.generate(settings);
+
+        // Export generated rock
+        GlbExporter exporter = new GlbExporter();
+
+        try {
+            Path output = Path.of("output", "rock.glb");
+
+            exporter.export(rock, output);
+
+            System.out.println("Rock generated successfully!");
+            System.out.println("Exported to: " + output.toAbsolutePath());
+
+        } catch (IOException e) {
+            System.err.println("Failed to export rock: " + e.getMessage());
         }
     }
 }
