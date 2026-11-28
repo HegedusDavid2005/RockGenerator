@@ -1,0 +1,169 @@
+
+@startuml
+title Rock Generator - UML Class Diagram
+
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+hide empty members
+
+package "hu.rockgenerator" {
+
+    class Main {
+        - {static} scanner: Scanner
+        - {static} generator: RockGenerator
+        - {static} exporter: GlbExporter
+        - {static} storage: SettingsStorage
+        - {static} currentSettings: RockSettings
+        --
+        + {static} main(args: String[]): void
+        - {static} generateRocks(): void
+        - {static} exportRocks(rocks: RockCollection): void
+        - {static} saveSettings(): void
+        - {static} loadSettings(): void
+    }
+
+    class RockGenerator {
+        - meshBuilder: RockMeshBuilder
+        --
+        + RockGenerator()
+        + generate(settings: RockSettings): Rock
+        + generateAll(settings: RockSettings): RockCollection
+    }
+
+    class RockMeshBuilder {
+        + build(rock: Rock, settings: RockSettings): void
+        --
+        - noise3D(x: double, y: double, z: double, seed: long): double
+        - smooth(t: double): double
+        - lerp(a: double, b: double, t: double): double
+        - hash(x: int, y: int, z: int, seed: long): double
+    }
+}
+
+package "hu.rockgenerator.model" {
+
+    class Rock {
+        - settings: RockSettings
+        - vertices: List<double[]>
+        - faces: List<int[]>
+        --
+        + Rock(settings: RockSettings)
+        + getSettings(): RockSettings
+        + getVertices(): List<double[]>
+        + getFaces(): List<int[]>
+        + addVertex(x: double, y: double, z: double): void
+        + addFace(a: int, b: int, c: int): void
+    }
+
+    class RockSettings {
+        - size: double
+        - roughness: double
+        - detail: int
+        - seed: long
+        - count: int
+        - style: RockStyle
+        --
+        + RockSettings(size: double, roughness: double, detail: int, seed: long, count: int, style: RockStyle)
+        + getSize(): double
+        + getRoughness(): double
+        + getDetail(): int
+        + getSeed(): long
+        + getCount(): int
+        + getStyle(): RockStyle
+    }
+
+    class RockCollection {
+        - rocks: List<Rock>
+        --
+        + RockCollection()
+        + addRock(rock: Rock): void
+        + getRocks(): List<Rock>
+        + getSize(): int
+        + getRocksSortedBySize(): List<Rock>
+    }
+
+    enum RockStyle {
+        ROUNDED
+        FACETED
+    }
+}
+
+package "hu.rockgenerator.strategy" {
+
+    interface RockShapeStrategy {
+        + calculateVariation(largeNoise: double, mediumNoise: double, smallNoise: double, roughness: double): double
+    }
+
+    class RoundedRockStrategy {
+        + calculateVariation(largeNoise: double, mediumNoise: double, smallNoise: double, roughness: double): double
+    }
+
+    class FacetedRockStrategy {
+        + calculateVariation(largeNoise: double, mediumNoise: double, smallNoise: double, roughness: double): double
+    }
+}
+
+package "hu.rockgenerator.exporter" {
+
+    class GlbExporter {
+        + export(rock: Rock, output: Path): void
+    }
+}
+
+package "hu.rockgenerator.persistence" {
+
+    class SettingsStorage {
+        - objectMapper: ObjectMapper
+        --
+        + save(settings: RockSettings, filePath: Path): void
+        + load(filePath: Path): RockSettings
+    }
+}
+
+package "hu.rockgenerator.exception" {
+
+    class RockGenerationException {
+        + RockGenerationException(message: String)
+        + RockGenerationException(message: String, cause: Throwable)
+    }
+}
+
+' Interface implementation
+RoundedRockStrategy ..|> RockShapeStrategy
+FacetedRockStrategy ..|> RockShapeStrategy
+
+' Inheritance
+RockGenerationException --|> RuntimeException
+
+' Main application dependencies
+Main ..> RockGenerator
+Main ..> GlbExporter
+Main ..> SettingsStorage
+Main ..> RockSettings
+Main ..> RockCollection
+
+' Generation relationships
+RockGenerator *-- "1" RockMeshBuilder
+RockGenerator ..> RockSettings
+RockGenerator ..> Rock
+RockGenerator ..> RockCollection
+RockGenerator ..> RockGenerationException
+
+' Mesh building and strategy selection
+RockMeshBuilder ..> Rock
+RockMeshBuilder ..> RockSettings
+RockMeshBuilder ..> RockShapeStrategy
+RockMeshBuilder ..> RoundedRockStrategy
+RockMeshBuilder ..> FacetedRockStrategy
+
+' Model relationships
+RockCollection "1" o-- "0..*" Rock
+Rock "0..*" --> "1" RockSettings
+RockSettings --> RockStyle
+
+' Export and persistence
+GlbExporter ..> Rock
+SettingsStorage ..> RockSettings
+SettingsStorage ..> RockGenerationException
+
+@enduml
