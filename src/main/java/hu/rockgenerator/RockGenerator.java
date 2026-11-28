@@ -15,12 +15,17 @@ public class RockGenerator {
     }
 
     public Rock generate(RockSettings settings) {
+
+        if (settings == null) {
+            throw new RockGenerationException("Rock settings cannot be null.");
+        }
+
         try {
             Rock rock = new Rock(settings);
             meshBuilder.build(rock, settings);
             return rock;
 
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             throw new RockGenerationException(
                     "Failed to generate rock with seed: " + settings.getSeed(),
                     e

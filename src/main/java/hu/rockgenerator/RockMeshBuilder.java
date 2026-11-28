@@ -4,6 +4,9 @@ package hu.rockgenerator;
 import hu.rockgenerator.model.Rock;
 import hu.rockgenerator.model.RockSettings;
 import hu.rockgenerator.model.RockStyle;
+import hu.rockgenerator.strategy.RockShapeStrategy;
+import hu.rockgenerator.strategy.RoundedRockStrategy;
+import hu.rockgenerator.strategy.FacetedRockStrategy;
 
 import java.util.Random;
 
@@ -17,6 +20,13 @@ public class RockMeshBuilder {
         double size = settings.getSize();
         double roughness = settings.getRoughness();
         RockStyle style = settings.getStyle();
+        RockShapeStrategy strategy;
+
+        if (style == RockStyle.ROUNDED) {
+            strategy = new RoundedRockStrategy();
+        } else {
+            strategy = new FacetedRockStrategy();
+        }
         long seed = settings.getSeed();
 
         int rings = detail * 3;
@@ -55,39 +65,12 @@ public class RockMeshBuilder {
                         nx * 8.0, ny * 8.0, nz * 8.0, seed + 2);
 
 
-                double variation;
-
-                if (style == RockStyle.ROUNDED) {
-
-                    // Lágy, természetes felületi deformáció
-                    variation = 1.0 + roughness * (
-                            largeNoise * 0.65
-                                    + mediumNoise * 0.30
-                                    + smallNoise * 0.12
-                    );
-
-                } else if (style == RockStyle.FACETED) {
-
-                    // Erőteljesebb, szögletesebb forma
-                    double angularLarge = Math.copySign(
-                            Math.pow(Math.abs(largeNoise), 0.7),
-                            largeNoise
-                    );
-
-                    double angularMedium = Math.copySign(
-                            Math.pow(Math.abs(mediumNoise), 0.7),
-                            mediumNoise
-                    );
-
-                    variation = 1.0 + roughness * (
-                            angularLarge * 0.85
-                                    + angularMedium * 0.40
-                                    + smallNoise * 0.08
-                    );
-
-                } else {
-                    variation = 1.0;
-                }
+                double variation = strategy.calculateVariation(
+                        largeNoise,
+                        mediumNoise,
+                        smallNoise,
+                        roughness
+                );
 
 
                 double x = size * nx * variation * xScale;
