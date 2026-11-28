@@ -3,6 +3,8 @@ package hu.rockgenerator;
 
 import hu.rockgenerator.model.Rock;
 import hu.rockgenerator.model.RockSettings;
+import hu.rockgenerator.model.RockCollection;
+import hu.rockgenerator.exception.RockGenerationException;
 
 public class RockGenerator {
 
@@ -13,11 +15,39 @@ public class RockGenerator {
     }
 
     public Rock generate(RockSettings settings) {
+        try {
+            Rock rock = new Rock(settings);
+            meshBuilder.build(rock, settings);
+            return rock;
 
-        Rock rock = new Rock(settings);
+        } catch (Exception e) {
+            throw new RockGenerationException(
+                    "Failed to generate rock with seed: " + settings.getSeed(),
+                    e
+            );
+        }
+    }
 
-        meshBuilder.build(rock, settings);
+    public RockCollection generateAll(RockSettings settings) {
 
-        return rock;
+        RockCollection collection = new RockCollection();
+
+        for (int i = 0; i < settings.getCount(); i++) {
+
+            RockSettings individualSettings = new RockSettings(
+                    settings.getSize(),
+                    settings.getRoughness(),
+                    settings.getDetail(),
+                    settings.getSeed() + i,
+                    1,
+                    settings.getStyle()
+            );
+
+            Rock rock = generate(individualSettings);
+
+            collection.addRock(rock);
+        }
+
+        return collection;
     }
 }
