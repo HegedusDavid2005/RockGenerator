@@ -3,6 +3,7 @@ package hu.rockgenerator.model;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Comparator;
 
 public class RockCollection {
 
@@ -26,5 +27,16 @@ public class RockCollection {
 
     public int getSize() {
         return rocks.size();
+    }
+    public List<Rock> getRocksSortedBySize() {
+        List<Rock> sortedRocks = new ArrayList<>(rocks);
+
+        sortedRocks.sort(
+                Comparator.comparingDouble(
+                        rock -> rock.getSettings().getSize()
+                )
+        );
+
+        return sortedRocks;
     }
 }

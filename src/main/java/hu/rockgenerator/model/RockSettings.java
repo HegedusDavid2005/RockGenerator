@@ -2,6 +2,8 @@
 package hu.rockgenerator.model;
 
 import java.util.Objects;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class RockSettings {
 
@@ -12,13 +14,14 @@ public class RockSettings {
     private final int count;
     private final RockStyle style;
 
+    @JsonCreator
     public RockSettings(
-            double size,
-            double roughness,
-            int detail,
-            long seed,
-            int count,
-            RockStyle style
+            @JsonProperty("size") double size,
+            @JsonProperty("roughness") double roughness,
+            @JsonProperty("detail") int detail,
+            @JsonProperty("seed") long seed,
+            @JsonProperty("count") int count,
+            @JsonProperty("style") RockStyle style
     ) {
         if (size <= 0 || !Double.isFinite(size)) {
             throw new IllegalArgumentException("Size must be positive and finite.");
