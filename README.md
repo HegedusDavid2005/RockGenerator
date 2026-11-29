@@ -225,3 +225,15 @@ mvn test
 - Generated models are exported in GLB format.
 - There is no built-in 3D preview.
 
+## Development Workflow
+
+The project uses Git for version control.
+
+Recommended workflow for future development:
+1. Create a separate branch for each feature or documentation update.
+2. Make changes and commit them with descriptive commit messages.
+3. Push the branch to GitHub.
+4. Open a Pull Request to review the changes.
+5. Merge the Pull Request into the main branch after review.
+
+The main branch contains the latest stable version of the project.
